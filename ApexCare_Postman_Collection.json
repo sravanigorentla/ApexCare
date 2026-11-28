@@ -1,0 +1,1254 @@
+{
+  "info": {
+    "_postman_id": "c1f7a82b-9e32-45a8-9d21-f092842fa88e",
+    "name": "ApexCare Hospital Microservices - Review Ready Suite",
+    "description": "Complete end-to-end Postman suite for Review 1 & Final Review. Click 1.1 Login first - it auto-saves JWT {{token}} for every request!",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085",
+      "type": "string"
+    },
+    {
+      "key": "liveUrl",
+      "value": "https://nine-paths-happen.loca.lt",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staffUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "8a116705-25fd-4bc5-8d8b-50113521a0d4",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "799de6e5-247e-417c-abf6-280c7536176e",
+      "type": "string"
+    },
+    {
+      "key": "appointmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "alertId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "billId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "billTotal",
+      "value": "1748.25",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Service Discovery & Health (Eureka + Gateway)",
+      "item": [
+        {
+          "name": "0.1 Eureka Discovery Dashboard (All Registered Microservices)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8761"
+            },
+            "description": "Verify API-GATEWAY, AUTH-SERVICE, PATIENT-SERVICE, APPOINTMENT-SERVICE, and BILLING-SERVICE are all UP."
+          }
+        },
+        {
+          "name": "0.2 Eureka Registered Apps JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8761/eureka/apps"
+            },
+            "description": "Programmatic service registry list showing registered instances."
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth, Email OTP & Admin Approval (Auth Service - 8081)",
+      "item": [
+        {
+          "name": "1.1 Login as Admin (Auto-saves JWT Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in as Admin and auto-saves JWT Bearer {{token}} for all downstream requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"apexcare_admin\",\n  \"password\": \"Password@123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('JWT Token auto-saved!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Send Email Verification OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/send-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "send-otp"
+              ]
+            },
+            "description": "Sends a real 6-digit OTP to the email inbox via SMTP before registration.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"your_real_email@gmail.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.3 Register New Doctor (Requires Email OTP -> Pending Admin Approval)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers a DOCTOR after verifying Email OTP. Account stays pending (enabled=false, token=null) until Admin approves.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"dr_demo_{{$timestamp}}\",\n  \"email\": \"your_real_email@gmail.com\",\n  \"password\": \"Password@123\",\n  \"firstName\": \"Demo\",\n  \"lastName\": \"Doctor\",\n  \"role\": \"DOCTOR\",\n  \"otp\": \"ENTER_6_DIGIT_OTP_FROM_EMAIL\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && jsonData.data.userId) {",
+                  "    pm.collectionVariables.set('staffUserId', jsonData.data.userId);",
+                  "    console.log('staffUserId auto-saved: ' + jsonData.data.userId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 [ADMIN Only] Approve Pending Staff Account ({{staffUserId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users/{{staffUserId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users",
+                "{{staffUserId}}",
+                "approve"
+              ]
+            },
+            "description": "Approves a newly registered staff member (DOCTOR/NURSE/RECEPTIONIST/BILLING_ADMIN) so they can sign in."
+          }
+        },
+        {
+          "name": "1.5 List Verified Doctors (Public)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "doctors"
+              ]
+            },
+            "description": "Fetches all active approved doctors and their doctor codes."
+          }
+        },
+        {
+          "name": "1.6 Get Current Logged-in Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Validates Bearer JWT token and returns principal user profile."
+          }
+        },
+        {
+          "name": "1.7 [Security Test] No Token Access Blocked (401 Unauthorized)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients"
+              ]
+            },
+            "description": "Demonstrates Spring Security protection: calling protected endpoints without JWT returns 401."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Patient CRUD Operations (Patient Service - 8082)",
+      "item": [
+        {
+          "name": "2.1 [POST] Create Patient (Auto-saves {{patientId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients"
+              ]
+            },
+            "description": "Creates a new patient record in patient_db1 (HTTP 201 Created) and stores {{patientId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Verma\",\n  \"dateOfBirth\": \"1996-05-14\",\n  \"gender\": \"MALE\",\n  \"bloodGroup\": \"B+\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"aarav.{{$timestamp}}@example.com\",\n  \"address\": \"Sector 62, Noida\",\n  \"emergencyContact\": \"Rohan Verma +919811122233\",\n  \"medicalHistory\": \"Mild Asthma\",\n  \"allergies\": \"Penicillin\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && jsonData.data.id) {",
+                  "    pm.collectionVariables.set('patientId', jsonData.data.id);",
+                  "    console.log('patientId auto-saved: ' + jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 [GET] List All Patients (Paged)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lists patients with pagination."
+          }
+        },
+        {
+          "name": "2.3 [GET] Get Patient By ID ({{patientId}})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "{{patientId}}"
+              ]
+            },
+            "description": "Fetches full medical record for {{patientId}}."
+          }
+        },
+        {
+          "name": "2.4 [PUT] Update Patient By ID ({{patientId}})",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "{{patientId}}"
+              ]
+            },
+            "description": "Updates patient profile and records an immutable HIPAA audit log entry.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Verma\",\n  \"dateOfBirth\": \"1996-05-14\",\n  \"gender\": \"MALE\",\n  \"bloodGroup\": \"B+\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"aarav.updated@example.com\",\n  \"address\": \"Sector 18, Noida (Updated)\",\n  \"emergencyContact\": \"Rohan Verma +919811122233\",\n  \"medicalHistory\": \"Mild Asthma - Controlled\",\n  \"allergies\": \"Penicillin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.5 [GET] Patient Summary Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "summary"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "2.6 [DELETE] Deactivate Patient (Soft Delete - ADMIN Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "{{patientId}}"
+              ]
+            },
+            "description": "Demonstrates DELETE HTTP method & role-restricted soft delete."
+          }
+        },
+        {
+          "name": "2.7 [POST] Reactivate Patient (Restore Deleted Record)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients/{{patientId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients",
+                "{{patientId}}",
+                "activate"
+              ]
+            },
+            "description": "Restores deactivated patient back to ACTIVE state."
+          }
+        },
+        {
+          "name": "2.8 [Validation Test] Invalid Patient Data (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patients"
+              ]
+            },
+            "description": "Demonstrates Jakarta Bean Validation returning standardized 400 Bad Request errors.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"\",\n  \"phone\": \"123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Inpatient Wards & Beds (Patient Service - 8082)",
+      "item": [
+        {
+          "name": "3.1 [GET] Ward & Bed Occupancy Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wards"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "3.2 [GET] List All Hospital Beds",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wards/beds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wards",
+                "beds"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Appointments & Conflict Engine (Appointment Service - 8083)",
+      "item": [
+        {
+          "name": "4.1 [GET] Check Doctor Slot Availability (2026-12-05)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/availability?doctorIdParam={{doctorId}}&date=2026-12-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "doctorIdParam",
+                  "value": "{{doctorId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-12-05"
+                }
+              ]
+            },
+            "description": "Checks booked slots for Dr. Rajesh Kumar on 2026-12-05."
+          }
+        },
+        {
+          "name": "4.2 [POST] Book Appointment (Auto-saves {{appointmentId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            },
+            "description": "Cross-service OpenFeign call validating Patient & Doctor, checking overlaps, and booking slot.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-12-05\",\n  \"startTime\": \"11:00:00\",\n  \"endTime\": \"11:30:00\",\n  \"reason\": \"Cardiology Consultation\",\n  \"notes\": \"Morning ECG followup\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && (jsonData.data.appointmentId || jsonData.data.id)) {",
+                  "    var aid = jsonData.data.appointmentId || jsonData.data.id;",
+                  "    pm.collectionVariables.set('appointmentId', aid);",
+                  "    console.log('appointmentId auto-saved: ' + aid);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 [GET] List All Appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "4.4 [PUT] Reschedule Appointment ({{appointmentId}})",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointmentId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-12-06\",\n  \"startTime\": \"15:00:00\",\n  \"endTime\": \"15:30:00\",\n  \"reason\": \"Rescheduled Cardiology Consultation\",\n  \"notes\": \"Shifted to afternoon slot\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4.5 [GET] Appointment Stats Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/stats/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "stats",
+                "summary"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Emergency & Ambulance Triage (New Feature - 8083)",
+      "item": [
+        {
+          "name": "5.1 [POST] Trigger Code Blue Emergency Siren (Auto-saves {{alertId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/emergency/broadcast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "emergency",
+                "broadcast"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codeType\": \"CODE_BLUE\",\n  \"location\": \"ICU Ward 3 - Bed 12\",\n  \"severity\": \"CRITICAL\",\n  \"notes\": \"Cardiac arrest response team required immediately\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && jsonData.data.id) {",
+                  "    pm.collectionVariables.set('alertId', jsonData.data.id);",
+                  "    console.log('alertId auto-saved: ' + jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.2 [GET] List Active Emergency Alerts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/emergency/alerts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "emergency",
+                "alerts"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "5.3 [PUT] Resolve Emergency Siren ({{alertId}})",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/emergency/alerts/{{alertId}}/resolve?resolutionNotes=Patient stabilized in ICU",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "emergency",
+                "alerts",
+                "{{alertId}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "resolutionNotes",
+                  "value": "Patient stabilized in ICU"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "5.4 [POST] Register Incoming Ambulance in Triage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/emergency/ambulances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "emergency",
+                "ambulances"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientName\": \"Ramesh Singh\",\n  \"patientAge\": 54,\n  \"chiefComplaint\": \"Severe chest tightness, SpO2 88%\",\n  \"location\": \"NH-24 Highway, 4 km away\",\n  \"severity\": \"CRITICAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "5.5 [GET] List Ambulance Triage Queue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/emergency/ambulances?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "emergency",
+                "ambulances"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Billing & Payments (Billing Service - 8084)",
+      "item": [
+        {
+          "name": "6.1 [POST] Create Invoice (Auto-saves {{billId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/billing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"uniquePatientId\": \"ACP-2026-000003\",\n  \"consultationFee\": 1000.0,\n  \"medicineCharges\": 350.0,\n  \"labCharges\": 500.0,\n  \"wardCharges\": 0.0,\n  \"otherCharges\": 0.0,\n  \"discountPercentage\": 10.0,\n  \"taxPercentage\": 5.0,\n  \"notes\": \"Cardiology OPD consultation + ECG\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && jsonData.data.id) {",
+                  "    pm.collectionVariables.set('billId', jsonData.data.id);",
+                  "    pm.collectionVariables.set('billTotal', jsonData.data.totalAmount);",
+                  "    console.log('billId auto-saved: ' + jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.2 [GET] List All Bills",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/billing?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "6.3 [POST] Pay Bill via UPI ({{billId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/billing/{{billId}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "{{billId}}",
+                "pay"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethod\": \"UPI\",\n  \"amount\": \"{{billTotal}}\",\n  \"paymentToken\": \"tok_upi_demo_12345\",\n  \"transactionReference\": \"UPI-TXN-{{$timestamp}}\",\n  \"notes\": \"Paid via PhonePe UPI\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6.4 [GET] Get Payment Receipt ({{billId}})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/billing/{{billId}}/receipt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "{{billId}}",
+                "receipt"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "6.5 [GET] Billing Revenue Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Bypass-Tunnel-Reminder",
+                "value": "true"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/billing/stats/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "stats",
+                "summary"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

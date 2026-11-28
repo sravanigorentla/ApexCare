@@ -1,0 +1,209 @@
+services:
+  # 1. Eureka Discovery Server
+  - type: web
+    name: apexcare-eureka
+    runtime: docker
+    dockerfilePath: ./backend/eureka-server/Dockerfile
+    dockerContext: ./backend/eureka-server
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8761
+      - key: EUREKA_PORT
+        value: 8761
+      - key: SPRING_PROFILES_ACTIVE
+        value: docker
+
+  # 2. Auth Service
+  - type: web
+    name: apexcare-auth
+    runtime: docker
+    dockerfilePath: ./backend/auth-service/Dockerfile
+    dockerContext: ./backend/auth-service
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8081
+      - key: AUTH_SERVICE_PORT
+        value: 8081
+      - key: SPRING_PROFILES_ACTIVE
+        value: docker
+      - key: EUREKA_SERVER_URL
+        value: https://apexcare-eureka.onrender.com/eureka/
+      - key: DB_HOST
+        fromDatabase:
+          name: apexcare-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: apexcare-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: apexcare-postgres
+          property: password
+
+  # 3. Patient Service
+  - type: web
+    name: apexcare-patient
+    runtime: docker
+    dockerfilePath: ./backend/patient-service/Dockerfile
+    dockerContext: ./backend/patient-service
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8082
+      - key: PATIENT_SERVICE_PORT
+        value: 8082
+      - key: SPRING_PROFILES_ACTIVE
+        value: docker
+      - key: EUREKA_SERVER_URL
+        value: https://apexcare-eureka.onrender.com/eureka/
+      - key: DB_HOST
+        fromDatabase:
+          name: apexcare-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: apexcare-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: apexcare-postgres
+          property: password
+
+  # 4. Appointment Service
+  - type: web
+    name: apexcare-appointment
+    runtime: docker
+    dockerfilePath: ./backend/appointment-service/Dockerfile
+    dockerContext: ./backend/appointment-service
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8083
+      - key: APPOINTMENT_SERVICE_PORT
+        value: 8083
+      - key: SPRING_PROFILES_ACTIVE
+        value: docker
+      - key: EUREKA_SERVER_URL
+        value: https://apexcare-eureka.onrender.com/eureka/
+      - key: PATIENT_SERVICE_URL
+        value: https://apexcare-patient.onrender.com
+      - key: AUTH_SERVICE_URL
+        value: https://apexcare-auth.onrender.com
+      - key: BILLING_SERVICE_URL
+        value: https://apexcare-billing.onrender.com
+      - key: DB_HOST
+        fromDatabase:
+          name: apexcare-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: apexcare-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: apexcare-postgres
+          property: password
+
+  # 5. Billing Service
+  - type: web
+    name: apexcare-billing
+    runtime: docker
+    dockerfilePath: ./backend/billing-service/Dockerfile
+    dockerContext: ./backend/billing-service
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8084
+      - key: BILLING_SERVICE_PORT
+        value: 8084
+      - key: SPRING_PROFILES_ACTIVE
+        value: docker
+      - key: EUREKA_SERVER_URL
+        value: https://apexcare-eureka.onrender.com/eureka/
+      - key: DB_HOST
+        fromDatabase:
+          name: apexcare-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: apexcare-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: apexcare-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: apexcare-postgres
+          property: password
+
+  # 6. API Gateway (Public Gateway)
+  - type: web
+    name: apexcare-gateway
+    runtime: docker
+    dockerfilePath: ./backend/api-gateway/Dockerfile
+    dockerContext: ./backend/api-gateway
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8085
+      - key: GATEWAY_PORT
+        value: 8085
+      - key: MANAGEMENT_PORT
+        value: 8085
+      - key: SPRING_PROFILES_ACTIVE
+        value: docker
+      - key: EUREKA_SERVER_URL
+        value: https://apexcare-eureka.onrender.com/eureka/
+      - key: AUTH_SERVICE_URI
+        value: https://apexcare-auth.onrender.com
+      - key: PATIENT_SERVICE_URI
+        value: https://apexcare-patient.onrender.com
+      - key: APPOINTMENT_SERVICE_URI
+        value: https://apexcare-appointment.onrender.com
+      - key: BILLING_SERVICE_URI
+        value: https://apexcare-billing.onrender.com
+
+databases:
+  - name: apexcare-postgres
+    databaseName: apexcare
+    user: apexcare_user
+    plan: free
+    region: oregon
