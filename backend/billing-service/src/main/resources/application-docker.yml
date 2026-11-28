@@ -9,5 +9,9 @@ eureka:
     service-url:
       defaultZone: ${EUREKA_SERVER_URL:http://eureka-server:8761/eureka/}
   instance:
-    prefer-ip-address: true
-
+    prefer-ip-address: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:false}
+    hostname: ${RENDER_EXTERNAL_HOSTNAME:${EUREKA_INSTANCE_HOSTNAME:${HOSTNAME:localhost}}}
+    non-secure-port: ${EUREKA_NON_SECURE_PORT:${server.port}}
+    secure-port: ${EUREKA_SECURE_PORT:443}
+    non-secure-port-enabled: ${EUREKA_NON_SECURE_PORT_ENABLED:true}
+    secure-port-enabled: ${EUREKA_SECURE_PORT_ENABLED:false}

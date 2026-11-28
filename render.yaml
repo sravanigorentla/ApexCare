@@ -7,6 +7,7 @@ services:
     dockerContext: ./backend/eureka-server
     plan: free
     region: oregon
+    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8761
@@ -14,6 +15,8 @@ services:
         value: 8761
       - key: SPRING_PROFILES_ACTIVE
         value: docker
+      - key: EUREKA_SELF_PRESERVATION
+        value: "true"
 
   # 2. Auth Service
   - type: web
@@ -23,6 +26,7 @@ services:
     dockerContext: ./backend/auth-service
     plan: free
     region: oregon
+    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8081
@@ -32,6 +36,14 @@ services:
         value: docker
       - key: EUREKA_SERVER_URL
         value: https://apexcare-eureka.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_SECURE_PORT
+        value: 443
       - key: DB_HOST
         fromDatabase:
           name: apexcare-postgres
@@ -61,6 +73,7 @@ services:
     dockerContext: ./backend/patient-service
     plan: free
     region: oregon
+    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8082
@@ -70,6 +83,16 @@ services:
         value: docker
       - key: EUREKA_SERVER_URL
         value: https://apexcare-eureka.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_SECURE_PORT
+        value: 443
+      - key: BILLING_SERVICE_URL
+        value: https://apexcare-billing.onrender.com
       - key: DB_HOST
         fromDatabase:
           name: apexcare-postgres
@@ -99,6 +122,7 @@ services:
     dockerContext: ./backend/appointment-service
     plan: free
     region: oregon
+    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8083
@@ -108,6 +132,14 @@ services:
         value: docker
       - key: EUREKA_SERVER_URL
         value: https://apexcare-eureka.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_SECURE_PORT
+        value: 443
       - key: PATIENT_SERVICE_URL
         value: https://apexcare-patient.onrender.com
       - key: AUTH_SERVICE_URL
@@ -143,6 +175,7 @@ services:
     dockerContext: ./backend/billing-service
     plan: free
     region: oregon
+    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8084
@@ -152,6 +185,14 @@ services:
         value: docker
       - key: EUREKA_SERVER_URL
         value: https://apexcare-eureka.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_SECURE_PORT
+        value: 443
       - key: DB_HOST
         fromDatabase:
           name: apexcare-postgres
@@ -181,6 +222,7 @@ services:
     dockerContext: ./backend/api-gateway
     plan: free
     region: oregon
+    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8085
@@ -192,6 +234,14 @@ services:
         value: docker
       - key: EUREKA_SERVER_URL
         value: https://apexcare-eureka.onrender.com/eureka/
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_SECURE_PORT
+        value: 443
       - key: AUTH_SERVICE_URI
         value: https://apexcare-auth.onrender.com
       - key: PATIENT_SERVICE_URI

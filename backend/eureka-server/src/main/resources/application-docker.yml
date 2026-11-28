@@ -1,8 +1,10 @@
 eureka:
   instance:
-    hostname: eureka-server
+    hostname: ${RENDER_EXTERNAL_HOSTNAME:${EUREKA_HOSTNAME:eureka-server}}
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://${eureka.instance.hostname}:${server.port}/eureka/}
   server:
-    enable-self-preservation: false
+    enable-self-preservation: ${EUREKA_SELF_PRESERVATION:true}
     eviction-interval-timer-in-ms: 15000
     response-cache-update-interval-ms: 5000
-

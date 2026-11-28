@@ -111,6 +111,7 @@ services:
       - EUREKA_SERVER_URL=http://eureka-server:8761/eureka/
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=false
       - EUREKA_INSTANCE_HOSTNAME=patient-service
+      - BILLING_SERVICE_URL=http://billing-service:8084
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=patient_db1

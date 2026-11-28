@@ -115,8 +115,7 @@ eureka:
     fetch-registry: true
     registry-fetch-interval-seconds: 5
   instance:
-    prefer-ip-address: true
-    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    prefer-ip-address: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:true}
     instance-id: ${spring.application.name}:${server.port}:${HOSTNAME:local}
     lease-renewal-interval-in-seconds: 10
     lease-expiration-duration-in-seconds: 30
@@ -160,7 +159,7 @@ management:
     health:
       show-details: when-authorized
   server:
-    port: ${MANAGEMENT_PORT:8085}                  # shares gateway port for Render health checks
+    port: ${PORT:${MANAGEMENT_PORT:8085}}                  # shares gateway port for Render health checks
 
 logging:
   pattern:

@@ -21,6 +21,7 @@ import com.apexcare.patient.repository.PatientRepository;
 import com.apexcare.patient.security.JwtPrincipal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,9 @@ public class WardService {
     private final AdmissionRecordRepository recordRepository;
     private final PatientRepository patientRepository;
     private final AuditLogService auditLogService;
+
+    @Value("${billing-service.url:http://localhost:8084}")
+    private String billingServiceUrl = "http://localhost:8084";
 
     public WardService(BedRepository bedRepository,
                        AdmissionRecordRepository recordRepository,
@@ -281,8 +285,12 @@ public class WardService {
                     escapeJson(record.getDischargeSummary() != null ? record.getDischargeSummary() : "Discharged")
             );
 
+            String baseUrl = (billingServiceUrl != null && !billingServiceUrl.isBlank())
+                    ? billingServiceUrl.replaceAll("/+$", "")
+                    : "http://localhost:8084";
+
             java.net.http.HttpRequest.Builder reqBuilder = java.net.http.HttpRequest.newBuilder()
-                    .uri(java.net.URI.create("http://localhost:8084/api/billing/ward-discharge"))
+                    .uri(java.net.URI.create(baseUrl + "/api/billing/ward-discharge"))
                     .header("Content-Type", "application/json")
                     .timeout(Duration.ofSeconds(5))
                     .POST(java.net.http.HttpRequest.BodyPublishers.ofString(json));

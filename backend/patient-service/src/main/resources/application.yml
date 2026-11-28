@@ -46,11 +46,13 @@ eureka:
     fetch-registry: true
     registry-fetch-interval-seconds: 10
   instance:
-    prefer-ip-address: true
-    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    prefer-ip-address: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:true}
     instance-id: ${spring.application.name}:${server.port}:${HOSTNAME:local}
     lease-renewal-interval-in-seconds: 10
     lease-expiration-duration-in-seconds: 30
+
+billing-service:
+  url: ${BILLING_SERVICE_URL:http://localhost:8084}
 
 apexcare:
   jwt:

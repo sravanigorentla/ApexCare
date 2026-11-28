@@ -16,7 +16,7 @@ ApexCare consists of 6 Spring Boot microservices and PostgreSQL:
 
 1. **Sign in to Render**: Go to [https://dashboard.render.com](https://dashboard.render.com).
 2. Click **New +** in the top right corner and select **Blueprint**.
-3. Connect your GitHub repository: `https://github.com/ABHIRANJAN-KUMAR1/ApexCarehospital`.
+3. Connect your GitHub repository: `https://github.com/sravanigorentla/ApexCare`.
 4. Render will automatically detect `render.yaml` in the root directory.
 5. Review the resources to be created (PostgreSQL database + 6 Web Services).
 6. Click **Apply**.
