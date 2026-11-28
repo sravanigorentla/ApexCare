@@ -35,7 +35,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: EUREKA_SERVER_URL
-        value: https://apexcare-eureka.onrender.com/eureka/
+        value: https://apexcare-eureka-03v0.onrender.com/eureka/
       - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
         value: "false"
       - key: EUREKA_NON_SECURE_PORT_ENABLED
@@ -82,7 +82,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: EUREKA_SERVER_URL
-        value: https://apexcare-eureka.onrender.com/eureka/
+        value: https://apexcare-eureka-03v0.onrender.com/eureka/
       - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
         value: "false"
       - key: EUREKA_NON_SECURE_PORT_ENABLED
@@ -92,7 +92,7 @@ services:
       - key: EUREKA_SECURE_PORT
         value: 443
       - key: BILLING_SERVICE_URL
-        value: https://apexcare-billing.onrender.com
+        value: https://apexcare-billing-u0ax.onrender.com
       - key: DB_HOST
         fromDatabase:
           name: apexcare-postgres
@@ -131,7 +131,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: EUREKA_SERVER_URL
-        value: https://apexcare-eureka.onrender.com/eureka/
+        value: https://apexcare-eureka-03v0.onrender.com/eureka/
       - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
         value: "false"
       - key: EUREKA_NON_SECURE_PORT_ENABLED
@@ -141,11 +141,11 @@ services:
       - key: EUREKA_SECURE_PORT
         value: 443
       - key: PATIENT_SERVICE_URL
-        value: https://apexcare-patient.onrender.com
+        value: https://apexcare-patient-h52t.onrender.com
       - key: AUTH_SERVICE_URL
-        value: https://apexcare-auth.onrender.com
+        value: https://apexcare-auth-y21l.onrender.com
       - key: BILLING_SERVICE_URL
-        value: https://apexcare-billing.onrender.com
+        value: https://apexcare-billing-u0ax.onrender.com
       - key: DB_HOST
         fromDatabase:
           name: apexcare-postgres
@@ -184,7 +184,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: EUREKA_SERVER_URL
-        value: https://apexcare-eureka.onrender.com/eureka/
+        value: https://apexcare-eureka-03v0.onrender.com/eureka/
       - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
         value: "false"
       - key: EUREKA_NON_SECURE_PORT_ENABLED
@@ -233,7 +233,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: EUREKA_SERVER_URL
-        value: https://apexcare-eureka.onrender.com/eureka/
+        value: https://apexcare-eureka-03v0.onrender.com/eureka/
       - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
         value: "false"
       - key: EUREKA_NON_SECURE_PORT_ENABLED
@@ -243,13 +243,13 @@ services:
       - key: EUREKA_SECURE_PORT
         value: 443
       - key: AUTH_SERVICE_URI
-        value: https://apexcare-auth.onrender.com
+        value: https://apexcare-auth-y21l.onrender.com
       - key: PATIENT_SERVICE_URI
-        value: https://apexcare-patient.onrender.com
+        value: https://apexcare-patient-h52t.onrender.com
       - key: APPOINTMENT_SERVICE_URI
-        value: https://apexcare-appointment.onrender.com
+        value: https://apexcare-appointment-p7el.onrender.com
       - key: BILLING_SERVICE_URI
-        value: https://apexcare-billing.onrender.com
+        value: https://apexcare-billing-u0ax.onrender.com
 
 databases:
   - name: apexcare-postgres

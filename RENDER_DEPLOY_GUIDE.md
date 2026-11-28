@@ -29,14 +29,14 @@ ApexCare consists of 6 Spring Boot microservices and PostgreSQL:
 
 ## Accessing the API Gateway
 Once deployed, the `apexcare-gateway` will provide a public HTTPS URL:
-`https://apexcare-gateway.onrender.com`
+`https://apexcare-gateway-xtv9.onrender.com`
 
 All endpoints are accessible through this gateway:
-- **Authentication**: `https://apexcare-gateway.onrender.com/api/auth/**`
-- **Patients**: `https://apexcare-gateway.onrender.com/api/patients/**`
-- **Appointments**: `https://apexcare-gateway.onrender.com/api/appointments/**`
-- **Billing**: `https://apexcare-gateway.onrender.com/api/billing/**`
-- **Health Check**: `https://apexcare-gateway.onrender.com/actuator/health`
+- **Authentication**: `https://apexcare-gateway-xtv9.onrender.com/api/auth/**`
+- **Patients**: `https://apexcare-gateway-xtv9.onrender.com/api/patients/**`
+- **Appointments**: `https://apexcare-gateway-xtv9.onrender.com/api/appointments/**`
+- **Billing**: `https://apexcare-gateway-xtv9.onrender.com/api/billing/**`
+- **Health Check**: `https://apexcare-gateway-xtv9.onrender.com/actuator/health`
 
 ---
 
